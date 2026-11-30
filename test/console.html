@@ -1,0 +1,22 @@
+<!doctype html><html><head><meta charset="utf-8"><title>console</title></head>
+<body><iframe id="f" src="/game/index.html?seed=7" style="width:1280px;height:800px"></iframe>
+<pre id="out">running</pre>
+<script>
+const logs=[];
+window.addEventListener('error', e=>logs.push('ERR '+e.message));
+const f=document.getElementById('f');
+f.addEventListener('load',()=>{
+  setTimeout(()=>{
+    try{
+      const w=f.contentWindow;
+      logs.push('has emberwick: '+Boolean(w.emberwick));
+      logs.push('title: '+f.contentDocument.title);
+      logs.push('status: '+(f.contentDocument.getElementById('status')||{}).textContent);
+      const b=f.contentDocument.getElementById('boot');
+      logs.push('boot element: '+Boolean(b));
+    }catch(e){logs.push('THROW '+e.message)}
+    document.getElementById('out').textContent=logs.join('\n');
+    document.title='CONSOLE '+logs.length;
+  },2500);
+});
+</script></body></html>

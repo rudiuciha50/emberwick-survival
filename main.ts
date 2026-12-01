@@ -8,7 +8,7 @@
 //
 // On the grader's machine MAKEFUN_OUTPUT_DIR is unset and the output is /output.
 
-import { cpSync, existsSync, mkdirSync, readdirSync, statSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildDossier, DossierError, type DossierCaps } from './vendor/makefun-game.ts';
@@ -25,6 +25,28 @@ const CAPS: DossierCaps = {
   game_path_max_bytes: 1000,
 };
 
+/** checkShots: the four screenshots are the entry's face, so say so early if one is missing,
+ *  too big for the gate, or not a PNG or JPEG at all, before copying anything. */
+function checkShots(): string[] {
+  const dir = join(here, 'screenshots');
+  if (!existsSync(dir)) return ['screenshots/ is missing beside main.ts'];
+  const problems: string[] = [];
+  const names = readdirSync(dir).filter((name) => !name.startsWith('.')).sort();
+  if (names.length < 3 || names.length > CAPS.screenshots.max) {
+    problems.push(`screenshots/ holds ${names.length} images; the gate takes 3 or 4`);
+  }
+  for (const name of names) {
+    const path = join(dir, name);
+    const bytes = statSync(path).size;
+    if (bytes > CAPS.screenshots.max_bytes) problems.push(`screenshots/${name}: ${bytes} bytes, over 256 KiB`);
+    const head = readFileSync(path).subarray(0, 3);
+    const png = head[0] === 0x89 && head[1] === 0x50;
+    const jpeg = head[0] === 0xff && head[1] === 0xd8 && head[2] === 0xff;
+    if (!png && !jpeg) problems.push(`screenshots/${name}: not a PNG or JPEG`);
+  }
+  return problems;
+}
+
 /** copyTree: game/ and screenshots/ go beside dossier.json, and nothing else does. */
 function copyTree(name: string): void {
   const from = join(here, name);
@@ -33,6 +55,12 @@ function copyTree(name: string): void {
 }
 
 function main(): void {
+  const shotProblems = checkShots();
+  if (shotProblems.length > 0) {
+    for (const line of shotProblems) console.error(`main.ts: ${line}`);
+    process.exitCode = 1;
+    return;
+  }
   mkdirSync(out, { recursive: true });
   copyTree('game');
   copyTree('screenshots');

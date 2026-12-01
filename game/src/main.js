@@ -656,8 +656,27 @@ function frame(now) {
   draw();
 }
 
+/**
+ * fitCanvas: the design space is 1280x800, so the canvas keeps that aspect and letterboxes in
+ * any window instead of stretching. The CSS box is set to the scaled size and centred, and
+ * input.js maps the mouse through getBoundingClientRect, which then stays exact.
+ */
+function fitCanvas() {
+  const scale = Math.min(window.innerWidth / canvas.width, window.innerHeight / canvas.height);
+  const width = Math.floor(canvas.width * scale);
+  const height = Math.floor(canvas.height * scale);
+  canvas.style.width = `${width}px`;
+  canvas.style.height = `${height}px`;
+  canvas.style.left = `${Math.floor((window.innerWidth - width) / 2)}px`;
+  canvas.style.top = `${Math.floor((window.innerHeight - height) / 2)}px`;
+  canvas.style.right = 'auto';
+  canvas.style.bottom = 'auto';
+}
+
 /** boot: bake the terrain, set up the title's backdrop, and hand off to the shot or the loop. */
 function boot() {
+  fitCanvas();
+  window.addEventListener('resize', fitCanvas);
   readBest();
   renderer.bakeTerrain(world);
   player.reset(world.hearth.x, world.hearth.y + 90);

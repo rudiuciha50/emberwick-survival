@@ -1,0 +1,1 @@
+Build EMBERWICK, a survival game for the make.fun best-survival-game bounty as @white-zombie: a browser survival game from static files with no network, day/night, health and hunger, an inventory, gathering and building, beasts that hunt, and a lose screen.

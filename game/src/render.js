@@ -1170,7 +1170,9 @@ export function createRenderer(canvas) {
     }
     lctx.clearRect(0, 0, W, H);
     lctx.globalCompositeOperation = 'source-over';
-    lctx.fillStyle = `rgba(20,17,38,${Math.min(0.7, 0.1 + dark * 0.58)})`;
+    lctx.fillStyle = `rgba(58,66,104,${0.1 * dark})`;
+    lctx.fillRect(0, 0, W, H);
+    lctx.fillStyle = `rgba(20,17,38,${Math.min(0.5, 0.07 + dark * 0.4)})`;
     lctx.fillRect(0, 0, W, H);
     lctx.globalCompositeOperation = 'destination-out';
     // the player's lantern: a warm pocket that shrinks to nothing as the fuel runs out
@@ -1178,8 +1180,8 @@ export function createRenderer(canvas) {
     const py = player.state.y - camera.y;
     const fuel = player.state.fuel / 100;
     if (fuel > 0) {
-      const radius = 150 + fuel * 170 + Math.sin(time * 3) * 5;
-      radial(lctx, px, py, radius, 0.98);
+      const radius = 210 + fuel * 190 + Math.sin(time * 3) * 5;
+      radial(lctx, px, py, radius, 0.99);
     }
     for (const structure of building.structures) {
       if (!structure.alive || structure.light <= 0) continue;
@@ -1233,8 +1235,8 @@ export function createRenderer(canvas) {
     for (const source of sources) {
       if (source.x < -320 || source.y < -320 || source.x > W + 320 || source.y > H + 320) continue;
       const grad = ctx.createRadialGradient(source.x, source.y, 2, source.x, source.y, source.r);
-      grad.addColorStop(0, `rgba(255,190,110,${source.a * strength})`);
-      grad.addColorStop(0.45, `rgba(255,138,60,${source.a * 0.5 * strength})`);
+      grad.addColorStop(0, `rgba(255,196,120,${Math.min(0.62, source.a * strength * 2.1)})`);
+      grad.addColorStop(0.45, `rgba(255,138,60,${Math.min(0.3, source.a * strength * 1.1)})`);
       grad.addColorStop(1, 'rgba(255,138,60,0)');
       ctx.fillStyle = grad;
       ctx.beginPath();
@@ -1260,9 +1262,9 @@ export function createRenderer(canvas) {
     if (dark <= 0) return;
     ctx.save();
     const grad = ctx.createLinearGradient(0, 0, 0, H);
-    grad.addColorStop(0, `rgba(26,23,48,${0.22 * dark})`);
-    grad.addColorStop(0.5, `rgba(42,36,48,${0.12 * dark})`);
-    grad.addColorStop(1, `rgba(13,11,20,${0.3 * dark})`);
+    grad.addColorStop(0, `rgba(26,23,48,${0.14 * dark})`);
+    grad.addColorStop(0.5, `rgba(42,36,48,${0.07 * dark})`);
+    grad.addColorStop(1, `rgba(13,11,20,${0.18 * dark})`);
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, W, H);
     ctx.restore();
@@ -1272,7 +1274,7 @@ export function createRenderer(canvas) {
   function drawNightVignette(dark, player) {
     const dread = (player.state.dread / 100) * dark;
     const hurt = 1 - player.state.health / 100;
-    const strength = Math.min(0.88, 0.2 + dread * 0.5 + hurt * 0.26);
+    const strength = Math.min(0.8, 0.14 + dread * 0.42 + hurt * 0.2);
     const grad = ctx.createRadialGradient(W / 2, H / 2, H * 0.32, W / 2, H / 2, H * 0.85);
     grad.addColorStop(0, 'rgba(13,11,20,0)');
     grad.addColorStop(0.65, `rgba(13,11,20,${strength * 0.55})`);
@@ -1322,7 +1324,7 @@ export function createRenderer(canvas) {
   /** drawTitle: the cover. The live world stays behind it, dimmed, HUD and all. */
   function drawTitle(world, player, building, beasts, daynight, best) {
     ctx.save();
-    ctx.fillStyle = 'rgba(13,11,20,0.34)';
+    ctx.fillStyle = 'rgba(13,11,20,0.16)';
     ctx.fillRect(0, 0, W, H);
     const grad = ctx.createRadialGradient(W / 2, 300, 40, W / 2, 300, 620);
     grad.addColorStop(0, 'rgba(255,138,60,0.2)');

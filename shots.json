@@ -1,6 +1,6 @@
 [
-  { "name": "1-title.png", "query": "?shot=title&seed=7" },
-  { "name": "2-siege-night.png", "query": "?shot=siege&seed=7" },
-  { "name": "3-dawn-gather.png", "query": "?shot=dawn&seed=11" },
-  { "name": "4-boss.png", "query": "?shot=boss&seed=7" }
+  { "name": "1-title.jpg", "query": "?shot=title&seed=7" },
+  { "name": "2-siege-night.jpg", "query": "?shot=siege&seed=7" },
+  { "name": "3-dawn-gather.jpg", "query": "?shot=dawn&seed=11" },
+  { "name": "4-boss.jpg", "query": "?shot=boss&seed=7" }
 ]

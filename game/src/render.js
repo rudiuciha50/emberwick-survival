@@ -1235,8 +1235,8 @@ export function createRenderer(canvas) {
     for (const source of sources) {
       if (source.x < -320 || source.y < -320 || source.x > W + 320 || source.y > H + 320) continue;
       const grad = ctx.createRadialGradient(source.x, source.y, 2, source.x, source.y, source.r);
-      grad.addColorStop(0, `rgba(255,196,120,${Math.min(0.62, source.a * strength * 2.1)})`);
-      grad.addColorStop(0.45, `rgba(255,138,60,${Math.min(0.3, source.a * strength * 1.1)})`);
+      grad.addColorStop(0, `rgba(255,196,120,${Math.min(0.42, source.a * strength * 1.35)})`);
+      grad.addColorStop(0.45, `rgba(255,138,60,${Math.min(0.2, source.a * strength * 0.8)})`);
       grad.addColorStop(1, 'rgba(255,138,60,0)');
       ctx.fillStyle = grad;
       ctx.beginPath();

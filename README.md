@@ -31,7 +31,8 @@ support) copies `game/` and `screenshots/` into `$MAKEFUN_OUTPUT_DIR` and writes
 beasts and resource nodes, right mouse places the selected structure on the 40-px grid, `E`
 feeds the Hearthlight (three ember) — or skips a night on a bedroll, or relights the Spire at
 fourteen nights — `F` mends the nearest damaged structure for one wood, `Q` eats, `1`–`6`
-pick the hotbar slot, `C`/`Tab` opens the 24-blueprint codex, `Esc` pauses, `R` starts a new run.
+pick the hotbar slot, `C`/`Tab` opens the 24-blueprint codex, `Esc` pauses, `R` starts a new run,
+and `K` on the victory screen keeps the wick — the endless nights after the fourteenth.
 
 ## What is in it
 
@@ -59,7 +60,9 @@ A top-down survival game with a fourteen-night clock.
 - **The Hearthlight**: the ward at the middle of the map burns down every night; three ember
   buys it back. Ward totems make ordinary beasts flee; nothing makes the King flee.
 - **30 feats**, a codex, a minimap, a boss bar, an end screen with the whole run laid out, and
-  synthesised sound (no audio files).
+  synthesised sound (no audio files). Everything is seeded: one PRNG from `?seed=`, no
+  `Math.random` and no clock in the game logic, so a seed and a scripted scene always paint the
+  same frame.
 
 ## Layout
 
@@ -82,7 +85,8 @@ game/src/shots.js      the scripted deterministic scenes behind ?shot=
 game/src/main.js       boot, fixed-step loop, run state
 main.ts                the hand-in program (copies game/ + screenshots/, writes dossier.json)
 shots.json             the four screenshot scenes
-test/                  headless probes: module checks, a fourteen-night bot run, UI paths
+test/                  headless probes: 22 module checks, a fourteen-night bot run, 14 UI paths
+take-shots.py          captures shots.json's scenes through headless Chrome and holds the gate
 ```
 
 MIT. Not affiliated with any other game; every pixel and sound is drawn or synthesised here.

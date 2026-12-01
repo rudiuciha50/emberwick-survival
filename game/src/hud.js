@@ -4,8 +4,8 @@
 
 import { PALETTE, TUNING, ITEMS, BEASTS, BLUEPRINTS, FEATS } from './config.js';
 
-const BAR_W = 186;
-const BAR_H = 11;
+const BAR_W = 208;
+const BAR_H = 14;
 
 export function createHud() {
   const floats = [];
@@ -52,13 +52,13 @@ export function createHud() {
     ctx.fillRect(x, y, width, BAR_H);
     ctx.fillStyle = 'rgba(255,255,255,0.22)';
     ctx.fillRect(x, y, width, 2);
-    ctx.font = '9px ui-monospace, monospace';
+    ctx.font = 'bold 11px ui-monospace, monospace';
     ctx.textAlign = 'left';
     ctx.fillStyle = PALETTE.bone;
-    ctx.fillText(label, x, y - 5);
+    ctx.fillText(label, x, y - 6);
     ctx.textAlign = 'right';
-    ctx.fillStyle = 'rgba(239,230,210,0.72)';
-    ctx.fillText(`${Math.round(value)}`, x + BAR_W, y - 5);
+    ctx.fillStyle = PALETTE.emberHot;
+    ctx.fillText(`${Math.round(value)}`, x + BAR_W, y - 6);
     ctx.textAlign = 'left';
   }
 
@@ -68,13 +68,13 @@ export function createHud() {
     const x = 22;
     let y = 78;
     bar(ctx, x, y, s.health, 100, PALETTE.rust, 'HEALTH', true);
-    y += 26;
+    y += 32;
     bar(ctx, x, y, s.hunger, 100, PALETTE.emberHot, 'HUNGER', true);
-    y += 26;
+    y += 32;
     bar(ctx, x, y, s.fuel, 100, PALETTE.ember, 'EMBER-LANTERN FUEL', true);
-    y += 26;
+    y += 32;
     bar(ctx, x, y, s.stamina, 100, PALETTE.fen, 'STAMINA', false);
-    y += 26;
+    y += 32;
     bar(ctx, x, y, s.dread, 100, PALETTE.violet, 'DREAD', false);
   }
 
@@ -103,10 +103,10 @@ export function createHud() {
     ctx.arc(mx, my, 6, 0, Math.PI * 2);
     ctx.fill();
     ctx.textAlign = 'center';
-    ctx.font = 'bold 12px ui-monospace, monospace';
+    ctx.font = 'bold 14px ui-monospace, monospace';
     ctx.fillStyle = PALETTE.bone;
-    ctx.fillText(`NIGHT ${daynight.state.night} / ${daynight.state.totalNights}`, cx, cy - 42);
-    ctx.font = '10px ui-monospace, monospace';
+    ctx.fillText(`NIGHT ${daynight.state.night} / ${daynight.state.totalNights}`, cx, cy - 44);
+    ctx.font = '11px ui-monospace, monospace';
     ctx.fillStyle = 'rgba(239,230,210,0.7)';
     const label = daynight.state.phase.toUpperCase();
     ctx.fillText(`${label} · ${Math.ceil(daynight.secondsLeftInPhase())}s`, cx, cy + 16);
@@ -117,22 +117,22 @@ export function createHud() {
   /** drawObjective: the one line that tells a new player what to do next. */
   function drawObjective(ctx, text) {
     ctx.save();
-    ctx.font = 'bold 13px ui-monospace, monospace';
+    ctx.font = 'bold 14px ui-monospace, monospace';
     ctx.textAlign = 'left';
-    ctx.fillStyle = 'rgba(13,11,20,0.55)';
-    const width = ctx.measureText(text).width + 22;
-    ctx.fillRect(18, 18, width, 26);
+    ctx.fillStyle = 'rgba(13,11,20,0.72)';
+    const width = ctx.measureText(text).width + 24;
+    ctx.fillRect(18, 18, width, 28);
     ctx.fillStyle = PALETTE.emberHot;
-    ctx.fillRect(18, 18, 4, 26);
+    ctx.fillRect(18, 18, 4, 28);
     ctx.fillStyle = PALETTE.bone;
-    ctx.fillText(text, 30, 36);
+    ctx.fillText(text, 32, 37);
     ctx.restore();
   }
 
   /** drawHotbar: twelve slots, the first six numbered, the selected one ringed in ember. */
   function drawHotbar(ctx, inventory) {
-    const slot = 46;
-    const gap = 6;
+    const slot = 50;
+    const gap = 7;
     const total = TUNING.invSlots * (slot + gap) - gap;
     const startX = 640 - total / 2;
     const y = 730;
@@ -155,16 +155,16 @@ export function createHud() {
         ctx.arc(x + slot / 2 + 3, y + slot / 2 + 1, 5, 0, Math.PI * 2);
         ctx.fill();
         ctx.fillStyle = PALETTE.bone;
-        ctx.font = 'bold 11px ui-monospace, monospace';
+        ctx.font = 'bold 12px ui-monospace, monospace';
         ctx.textAlign = 'center';
         ctx.fillText(String(item.count), x + slot - 11, y + slot - 5);
-        ctx.font = '8px ui-monospace, monospace';
-        ctx.fillStyle = 'rgba(239,230,210,0.8)';
-        ctx.fillText((spec ? spec.name : item.item).slice(0, 9), x + slot / 2, y + 10);
+        ctx.font = '9px ui-monospace, monospace';
+        ctx.fillStyle = 'rgba(239,230,210,0.92)';
+        ctx.fillText((spec ? spec.name : item.item).slice(0, 9), x + slot / 2, y + 11);
       }
       if (i < 6) {
-        ctx.fillStyle = 'rgba(239,230,210,0.5)';
-        ctx.font = '9px ui-monospace, monospace';
+        ctx.fillStyle = 'rgba(239,230,210,0.7)';
+        ctx.font = '10px ui-monospace, monospace';
         ctx.textAlign = 'left';
         ctx.fillText(String(i + 1), x + 3, y + 11);
       }
@@ -174,8 +174,8 @@ export function createHud() {
 
   /** drawMinimap: the corner map, live: nodes as specks, fires as light, beasts as hot dots. */
   function drawMinimap(ctx, world, player, beasts, building, daynight) {
-    const w = 196;
-    const h = 150;
+    const w = 212;
+    const h = 162;
     const x = 1280 - w - 22;
     const y = 22;
     const sx = w / world.width;
@@ -217,8 +217,8 @@ export function createHud() {
     ctx.beginPath();
     ctx.arc(x + world.spire.x * sx, y + world.spire.y * sy, 5, 0, Math.PI * 2);
     ctx.stroke();
-    ctx.fillStyle = 'rgba(239,230,210,0.55)';
-    ctx.font = '9px ui-monospace, monospace';
+    ctx.fillStyle = 'rgba(239,230,210,0.75)';
+    ctx.font = '10px ui-monospace, monospace';
     ctx.fillText('WICK-MAP', x + 6, y + h - 6);
     ctx.fillText('SPIRE', x + world.spire.x * sx - 14, y + world.spire.y * sy - 10);
     ctx.restore();
@@ -241,10 +241,10 @@ export function createHud() {
     grad.addColorStop(1, PALETTE.emberHot);
     ctx.fillStyle = grad;
     ctx.fillRect(x, y, width, 10);
-    ctx.font = 'bold 9px ui-monospace, monospace';
+    ctx.font = 'bold 11px ui-monospace, monospace';
     ctx.fillStyle = PALETTE.bone;
     ctx.textAlign = 'center';
-    ctx.fillText(`HEARTHLIGHT ${Math.round(value)}%`, 640, y + 26);
+    ctx.fillText(`HEARTHLIGHT ${Math.round(value)}%`, 640, y + 27);
     ctx.textAlign = 'left';
     ctx.restore();
   }
@@ -330,8 +330,8 @@ export function createHud() {
     let y = 196;
     ctx.save();
     ctx.fillStyle = 'rgba(13,11,20,0.66)';
-    ctx.fillRect(x - 8, y - 16, 204, 96);
-    ctx.font = '10px ui-monospace, monospace';
+    ctx.fillRect(x - 8, y - 16, 210, 100);
+    ctx.font = '11px ui-monospace, monospace';
     const lines = [
       `beasts slain   ${run.kills}`,
       `wood gathered  ${run.gathered.wood ?? 0}`,
@@ -341,9 +341,9 @@ export function createHud() {
       `crafted        ${run.crafts}/${BLUEPRINTS.length}`,
     ];
     for (const line of lines) {
-      ctx.fillStyle = 'rgba(239,230,210,0.78)';
+      ctx.fillStyle = 'rgba(239,230,210,0.86)';
       ctx.fillText(line, x, y);
-      y += 14;
+      y += 15;
     }
     ctx.restore();
   }

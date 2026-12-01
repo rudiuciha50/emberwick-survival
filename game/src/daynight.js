@@ -128,19 +128,33 @@ export function createDayNight() {
     return Math.max(0, phaseLength(state.phase) - state.phaseTime);
   }
 
-  /** scheduleRow: the horde table this night uses, for the HUD's threat line. */
+  /** objectives: the one line a new Wick-Keeper reads, which changes with the phase and the run. */
   function objectives(player) {
+    const total = state.endless ? 'endless' : state.totalNights;
     if (state.phase === 'day') {
-      return `Day ${state.night}/${state.totalNights} — gather ember for the Hearthlight (${TUNING.hearthCost} per feed)`;
+      if (state.nightsSurvived >= state.totalNights && !state.endless) {
+        return `Day ${state.night} — take 8 ember to the Beacon Spire and relight it`;
+      }
+      return `Day ${state.night}/${total} — gather ember for the Hearthlight (${TUNING.hearthCost} per feed)`;
     }
     if (state.phase === 'dusk') {
       return `Dusk ${state.night} — night falls in ${Math.ceil(secondsLeftInPhase())}s, build or repair`;
     }
     if (state.phase === 'night') {
-      const need = Math.max(0, TUNING.hearthCost - (player ? 0 : 0));
-      return `Night ${state.night}/${state.totalNights} — the Hearthlight wants ${need} ember (E at the totem)`;
+      const held = player ? player.carried : 0;
+      return `Night ${state.night}/${total} — the Hearthlight wants ${TUNING.hearthCost} ember (E at the totem, ${held} held)`;
     }
     return `Dawn ${state.night} — the land grows back, ${state.nightsSurvived} nights kept`;
+  }
+
+  /** beginEndless: "keep the wick": past fourteen nights the clock keeps its night count and scales. */
+  function beginEndless() {
+    state.endless = true;
+    state.night = Math.max(state.night, state.totalNights + 1);
+    state.nightsSurvived = Math.max(state.nightsSurvived, state.totalNights);
+    state.phase = 'day';
+    state.phaseTime = 0;
+    state.victory = false;
   }
 
   /** reset: a fresh run, night one, the hearth full. */
@@ -185,5 +199,6 @@ export function createDayNight() {
     reset,
     shortenNight,
     escalateNightDifficulty,
+    beginEndless,
   };
 }

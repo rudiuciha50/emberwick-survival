@@ -103,6 +103,16 @@ async function main() {
   app.handleActions(app.input.snapshot());
   check('R starts a fresh run', app.run.screen === 'play' && app.daynight.state.night === 1, app.daynight.state.night);
 
+  // keep the wick: victory's end screen hands the same run to night fifteen
+  app.daynight.state.victory = true;
+  app.daynight.state.nightsSurvived = 14;
+  app.run.screen = 'end';
+  app.input.press('KeyK');
+  app.handleActions(app.input.snapshot());
+  check('K keeps the wick into endless', app.run.screen === 'play' && app.daynight.state.endless === true && app.daynight.state.night === 15, [app.run.screen, app.daynight.state.endless, app.daynight.state.night]);
+  app.run.screen = 'end';
+  app.daynight.state.victory = false;
+
   const failed = results.filter((r) => !r.ok);
   out.textContent = JSON.stringify({ passed: results.length - failed.length, failed: failed.length, results }, null, 1);
   document.title = failed.length === 0 ? `UI PASS ${results.length}` : `UI FAIL ${failed.map((f) => f.name).join('; ')}`;
@@ -112,3 +122,4 @@ main().catch((err) => {
   out.textContent = JSON.stringify({ error: String(err && err.stack ? err.stack : err), results }, null, 1);
   document.title = 'UI ERROR';
 });
+// (kept in one file: the endless hand-off is asserted by the runner below)

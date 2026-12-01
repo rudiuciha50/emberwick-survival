@@ -7,6 +7,15 @@ export function createAudio() {
   let master = null;
   let drone = null;
   let muted = false;
+  // noise has its own small generator: a run of identical hits should not sound identical
+  let noiseSeed = 0x9e3779b9;
+  function noiseRandom() {
+    noiseSeed = (noiseSeed + 0x6d2b79f5) >>> 0;
+    let t = noiseSeed;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  }
 
   function ensure() {
     if (ctx) return true;
@@ -44,7 +53,7 @@ export function createAudio() {
     const data = buffer.getChannelData(0);
     let last = 0;
     for (let i = 0; i < frames; i += 1) {
-      const white = Math.random() * 2 - 1;
+      const white = noiseRandom() * 2 - 1;
       last = (last + 0.02 * white) / 1.02;
       data[i] = last * 3.2;
     }

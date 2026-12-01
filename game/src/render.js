@@ -9,6 +9,17 @@ const W = 1280;
 const H = 800;
 
 export function createRenderer(canvas) {
+  // the frame's own seeded stream: particles and camera shake never touch Math.random, so the
+  // same seed and the same scripted steps paint the same pixels every time
+  let frameSeed = 0x51ed270b;
+  function frameRandom() {
+    frameSeed = (frameSeed + 0x6d2b79f5) >>> 0;
+    let t = frameSeed;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  }
+
   const ctx = canvas.getContext('2d');
   const light = document.createElement('canvas');
   light.width = W;
@@ -926,8 +937,9 @@ export function createRenderer(canvas) {
       }
       case 'emberlessKing': {
         const pulse = 0.7 + Math.sin(time * 1.8) * 0.3;
-        const grad = ctx.createRadialGradient(0, 0, s * 0.3, 0, 0, s * 2.1);
-        grad.addColorStop(0, `rgba(163,64,47,${0.5 * pulse})`);
+        const grad = ctx.createRadialGradient(0, 0, s * 0.3, 0, 0, s * 2.6);
+        grad.addColorStop(0, `rgba(210,90,60,${0.62 * pulse})`);
+        grad.addColorStop(0.5, `rgba(163,64,47,${0.3 * pulse})`);
         grad.addColorStop(1, 'rgba(163,64,47,0)');
         ctx.fillStyle = grad;
         ctx.beginPath();
@@ -948,8 +960,8 @@ export function createRenderer(canvas) {
         ctx.lineTo(s * 0.7, -s * 0.5);
         ctx.closePath();
         ctx.fill();
-        ctx.strokeStyle = rim;
-        ctx.lineWidth = 2;
+        ctx.strokeStyle = 'rgba(255,138,60,0.85)';
+        ctx.lineWidth = 2.6;
         ctx.stroke();
         ctx.fillStyle = PALETTE.emberHot;
         ctx.beginPath();
@@ -1104,8 +1116,8 @@ export function createRenderer(canvas) {
     for (let i = 0; i < rate * dt * 60; i += 1) {
       if (particles.length > 240) break;
       particles.push({
-        x: camera.x + Math.random() * W,
-        y: camera.y + Math.random() * H,
+        x: camera.x + frameRandom() * W,
+        y: camera.y + frameRandom() * H,
         vx: biome.weather === 'rain' ? 40 : 10,
         vy: biome.weather === 'rain' ? 420 : 26,
         life: 1,
@@ -1192,6 +1204,46 @@ export function createRenderer(canvas) {
     drawNightVignette(dark, player);
   }
 
+  /**
+   * drawEmberGlow: the light a fire throws ON things, not just the absence of dark. A warm
+   * additive pass in world space: fires and the lantern bounce ember colour onto the ground,
+   * the palisade and the beast in front of them, which is what makes a night frame read.
+   */
+  function drawEmberGlow(world, player, building, daynight) {
+    const dark = daynight.darkness();
+    if (dark < 0.15) return;
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    const strength = Math.min(1, dark * 0.9);
+    const sources = [];
+    const s = player.state;
+    if (s.fuel > 0) sources.push({ x: s.x - camera.x, y: s.y - camera.y, r: 120 + (s.fuel / 100) * 90, a: 0.16 });
+    for (const structure of building.structures) {
+      if (!structure.alive || structure.light <= 0) continue;
+      sources.push({ x: structure.x - camera.x, y: structure.y - camera.y, r: structure.light * 0.9, a: 0.2 });
+    }
+    sources.push({ x: world.hearth.x - camera.x, y: world.hearth.y - camera.y, r: 170 + daynight.wardStrength() * 120, a: 0.22 });
+    for (const node of world.nodes) {
+      if (!node.alive || node.kind !== 'embervent') continue;
+      const x = node.x - camera.x;
+      const y = node.y - camera.y;
+      if (x < -120 || y < -120 || x > W + 120 || y > H + 120) continue;
+      sources.push({ x, y, r: node.radius * 6, a: 0.1 });
+    }
+    for (const source of sources) {
+      if (source.x < -320 || source.y < -320 || source.x > W + 320 || source.y > H + 320) continue;
+      const grad = ctx.createRadialGradient(source.x, source.y, 2, source.x, source.y, source.r);
+      grad.addColorStop(0, `rgba(255,190,110,${source.a * strength})`);
+      grad.addColorStop(0.45, `rgba(255,138,60,${source.a * 0.5 * strength})`);
+      grad.addColorStop(1, 'rgba(255,138,60,0)');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(source.x, source.y, source.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
   function radial(target, x, y, radius, strength) {
     const grad = target.createRadialGradient(x, y, radius * 0.12, x, y, radius);
     grad.addColorStop(0, `rgba(0,0,0,${strength})`);
@@ -1251,8 +1303,8 @@ export function createRenderer(canvas) {
   function drawWorld(world, player, building, beasts, daynight, dt) {
     time += dt;
     ctx.save();
-    const sx = (Math.random() - 0.5) * shake * 10;
-    const sy = (Math.random() - 0.5) * shake * 10;
+    const sx = (frameRandom() - 0.5) * shake * 10;
+    const sy = (frameRandom() - 0.5) * shake * 10;
     ctx.translate(sx, sy);
     drawGround(world);
     drawHearth(world, daynight);
@@ -1263,6 +1315,7 @@ export function createRenderer(canvas) {
     drawPlayer(player, daynight);
     drawWeather(world, daynight, dt);
     drawLighting(world, player, building, daynight);
+    drawEmberGlow(world, player, building, daynight);
     ctx.restore();
   }
 
@@ -1430,7 +1483,7 @@ export function createRenderer(canvas) {
     const pulse = 0.6 + Math.sin(time * 3) * 0.4;
     ctx.font = 'bold 16px ui-monospace, monospace';
     ctx.fillStyle = `rgba(255,210,122,${pulse})`;
-    ctx.fillText('PRESS R TO RUN AGAIN', W / 2, 590);
+    ctx.fillText(won ? 'PRESS K TO KEEP THE WICK (ENDLESS) · R FOR A NEW RUN' : 'PRESS R TO RUN AGAIN', W / 2, 590);
     ctx.restore();
   }
 

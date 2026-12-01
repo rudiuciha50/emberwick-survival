@@ -387,6 +387,17 @@ function handleActions(snap) {
     return;
   }
   if (run.screen === 'end') {
+    if (keys.has('KeyK') && daynight.state.victory) {
+      // "keep the wick": the same run continues into the endless nights
+      // the clock goes back to a day; the first endless night comes at its own dusk, as ever
+      daynight.beginEndless();
+      beasts.clear();
+      daynight.escalateNightDifficulty();
+      run.screen = 'play';
+      hud.announceBanner(`NIGHT ${daynight.state.night}`, 'endless: the wick has to keep itself now');
+      announce('Endless. The nights keep coming.');
+      return;
+    }
     if (keys.has('KeyR') || keys.has('Enter')) startRun();
     return;
   }
@@ -562,6 +573,7 @@ function stepWorld(dt) {
 /** drawHud: every plate, bar and dial, drawn over the world. */
 function drawHud() {
   const s = player.state;
+  s.carried = inventory.count('ember');
   hud.drawObjective(renderer.ctx, daynight.objectives(s));
   hud.drawDayDial(renderer.ctx, daynight);
   hud.drawHearth(renderer.ctx, daynight);
@@ -609,9 +621,11 @@ function drawPlacementGhost() {
 function draw() {
   const dt = TUNING.step;
   if (run.screen === 'title') {
+    // the words first, then the live HUD: the cover has to show a game being played, not a
+    // menu, so the bars, the map and the hotbar stay at full brightness over the veil
     renderer.drawWorld(world, player, building, beasts.list, daynight, dt);
-    drawHud();
     renderer.drawTitle(world, player, building, beasts.list, daynight, run.best);
+    drawHud();
     return;
   }
   renderer.drawWorld(world, player, building, beasts.list, daynight, dt);
